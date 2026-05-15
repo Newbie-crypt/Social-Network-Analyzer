@@ -312,36 +312,29 @@ int main () {
     for (int i = 0; i < number_of_users; i++) {
         users.insert(User(i, names.at(i)));
     }
-    User* user;
-    user = users.lookup(2);
-    user->addFriend(*(users.lookup(3)));
-    AVLTreeUsers tree(*user);
+    // Set up friend counts
+    users.lookup(2)->addFriend(*(users.lookup(3)));           // friendCount = 1
+    users.lookup(4)->addFriend(*(users.lookup(10)));
+    users.lookup(4)->addFriend(*(users.lookup(20)));          // friendCount = 2
+    users.lookup(5)->addFriend(*(users.lookup(11)));
+    users.lookup(5)->addFriend(*(users.lookup(12)));
+    users.lookup(5)->addFriend(*(users.lookup(13)));          // friendCount = 3
+    users.lookup(6)->addFriend(*(users.lookup(14)));
+    users.lookup(6)->addFriend(*(users.lookup(15)));
+    users.lookup(6)->addFriend(*(users.lookup(16)));
+    users.lookup(6)->addFriend(*(users.lookup(17)));          // friendCount = 4
+    users.lookup(7)->addFriend(*(users.lookup(18)));
+    users.lookup(7)->addFriend(*(users.lookup(19)));
+    users.lookup(7)->addFriend(*(users.lookup(21)));
+    users.lookup(7)->addFriend(*(users.lookup(22)));
+    users.lookup(7)->addFriend(*(users.lookup(23)));          // friendCount = 5
 
-    user = users.lookup(4);
-    user->addFriend(*(users.lookup(10)));
-    user->addFriend(*(users.lookup(20)));
-    tree.insert(*user);
-
-    user = users.lookup(5);
-    user->addFriend(*(users.lookup(11)));
-    user->addFriend(*(users.lookup(12)));
-    user->addFriend(*(users.lookup(13)));
-    tree.insert(*user);
-
-    user = users.lookup(6);
-    user->addFriend(*(users.lookup(14)));
-    user->addFriend(*(users.lookup(15)));
-    user->addFriend(*(users.lookup(16)));
-    user->addFriend(*(users.lookup(17)));
-    tree.insert(*user);
-
-    user = users.lookup(7);
-    user->addFriend(*(users.lookup(18)));
-    user->addFriend(*(users.lookup(19)));
-    user->addFriend(*(users.lookup(21)));
-    user->addFriend(*(users.lookup(22)));
-    user->addFriend(*(users.lookup(23)));
-    tree.insert(*user);
+    // Insert 1 → 5 → 3 to test the right-left case
+    AVLTreeUsers tree(*(users.lookup(2)));   // root = 1
+    tree.insert(*(users.lookup(7)));         // right = 5
+    tree.insert(*(users.lookup(5)));         // left of 5 → right-left → right rotation on 5, left rotation on 1
+    tree.insert(*(users.lookup(4)));
+    tree.insert(*(users.lookup(6)));
 
     tree.printPreOrder();
     return 0;
