@@ -187,29 +187,32 @@ class AVLTreeUsers {
         
         treeNode* root;
 
+        int height(treeNode* node) {
+            if (!node) return 0;
+            else return node->height;
+        }
+
         treeNode* insert(treeNode* root, const User& user) {
-            int userFriendCount = user.friendCount;
-            int rootFriendCount = root->user.friendCount;
 
             if (!root) return new treeNode(user);
 
-            if (userFriendCount < rootFriendCount) root->left = insert(root->left, user);
-            else if (userFriendCount > rootFriendCount) root->right = insert(root->right, user);
+            if (user.friendCount < root->user.friendCount) root->left = insert(root->left, user);
+            else if (user.friendCount > root->user.friendCount) root->right = insert(root->right, user);
 
             // Duplicate values are not allowed.
             else return root;
 
             // Updating the height
-            root->height = 1 + std::max(root->right->height, root->left->height);
+            root->height = 1 + std::max(height(root->right), height(root->left));
 
             // If balance factor is > +1, then there's a violation in the left side of the node, since we are doing left - right in balanceFactor()
             int balance = balanceFactor(root);
 
             // left-left case
-            if (balance > 1 && root->left->left) return rightRotation(root->left);
+            if (balance > 1 && root->left->left) return rightRotation(root);
 
             // right-right case
-            if (balance < -1 && root->right->right) return leftRotation(root->right);
+            if (balance < -1 && root->right->right) return leftRotation(root);
 
             // left-right case
             if (balance > 1 && root->left->right) {
@@ -228,13 +231,17 @@ class AVLTreeUsers {
 
         // Left - right.
         int balanceFactor(treeNode* node) {
-            return (node->left->height - node->right->height);
+            return (height(node->left) - height(node->right));
         }
 
         treeNode* rightRotation(treeNode* grandparent) {
             treeNode* temp = grandparent->left;
             grandparent->left = temp->right;
             temp->right = grandparent;
+
+            grandparent->height = 1 + std::max(height(grandparent->left), height(grandparent->right));
+            temp->height = 1 + std::max(height(temp->left), height(temp->right));
+
             return temp;
         }
 
@@ -242,14 +249,31 @@ class AVLTreeUsers {
             treeNode* temp = grandparent->right;
             grandparent->right = temp->left;
             temp->left = grandparent;
+
+            grandparent->height = 1 + std::max(height(grandparent->left), height(grandparent->right));
+            temp->height = 1 + std::max(height(temp->left), height(temp->right));
+
             return temp;
         }
 
         void printPreOrder(treeNode* root) {
             if (!root) return;
-            cout << root->user.id;
+            cout << root->user.friendCount << " ";
             printPreOrder(root->left);
             printPreOrder(root->right);
+        }
+
+        // Used in the destructor for garbage collection.
+        // Nodes are deleted recursively
+        void del(treeNode* root) {
+            if (!root) return;
+            if (!(root->left) && !(root->right)) {
+                delete root;
+                return;
+            }
+            del(root->left);
+            del(root->right);
+            delete root;
         }
 
     public:
@@ -257,12 +281,17 @@ class AVLTreeUsers {
             root = new treeNode(user);
         }
 
+        ~AVLTreeUsers() {
+            del(root);
+        }
+
         void insert(const User& user) {
-            insert(root, user);
+            root = insert(root, user);
         }
 
         void printPreOrder() {
             printPreOrder(root);
+            cout << endl;
         }
 };
 
@@ -286,6 +315,34 @@ int main () {
     User* user;
     user = users.lookup(2);
     user->addFriend(*(users.lookup(3)));
+    AVLTreeUsers tree(*user);
 
+    user = users.lookup(4);
+    user->addFriend(*(users.lookup(10)));
+    user->addFriend(*(users.lookup(20)));
+    tree.insert(*user);
+
+    user = users.lookup(5);
+    user->addFriend(*(users.lookup(11)));
+    user->addFriend(*(users.lookup(12)));
+    user->addFriend(*(users.lookup(13)));
+    tree.insert(*user);
+
+    user = users.lookup(6);
+    user->addFriend(*(users.lookup(14)));
+    user->addFriend(*(users.lookup(15)));
+    user->addFriend(*(users.lookup(16)));
+    user->addFriend(*(users.lookup(17)));
+    tree.insert(*user);
+
+    user = users.lookup(7);
+    user->addFriend(*(users.lookup(18)));
+    user->addFriend(*(users.lookup(19)));
+    user->addFriend(*(users.lookup(21)));
+    user->addFriend(*(users.lookup(22)));
+    user->addFriend(*(users.lookup(23)));
+    tree.insert(*user);
+
+    tree.printPreOrder();
     return 0;
 }
