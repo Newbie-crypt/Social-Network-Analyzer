@@ -142,18 +142,18 @@ class userDatabase {
             }
         }
 
-        bool lookup(int id) {
+        User* lookup(int id) {
             int h = hash(id);
             if (!table.at(h)) {
                 cout << "User not in registry" << endl;
-                return false;
+                return nullptr;
             }
             userNode* current = table[h];
             while (current) {
-                if (current->user.id == id) return true;
+                if (current->user.id == id) return &(current->user);
                 current = current->next;
             }
-            return false;
+            return nullptr;
         }
 
         void printTable() {
@@ -185,11 +185,14 @@ int main () {
     };
     // We made the size to be less than number_of_users to demonstrate the chaining of the hash table
     userDatabase<number_of_users - 10> users;
-    User* user;
+    
     for (int i = 0; i < number_of_users; i++) {
         users.insert(User(i, names.at(i)));
     }
-   cout << users.lookup(0) << " " << users.lookup(102) << endl;
+    User* user;
+    user = users.lookup(2);
+    user->addFriend(*(users.lookup(3)));
+    user->printFriends(); cout << endl << endl;
     users.printTable();
     return 0;
 }
