@@ -24,6 +24,7 @@ struct User {
     }
 
     // We don't want shallow copies of the friend linked lists, so we have to create the copy constructor.
+    // This is mainly called in the main program when we are initialising our hash table.
     User(const User& user) : id(user.id), name(user.name), dummyFriend(new friendNode(-1)), friendCount(user.friendCount) {
         this->tail = dummyFriend;
         friendNode* cursor = user.dummyFriend->next;
@@ -74,17 +75,33 @@ struct userNode {
     userNode(const User& u) : user(u), next(nullptr) {}
 };
 
+// The hash table storing the userNodes.
 template<int N>
-class hashTable {
+class userDatabase {
     private:
-        vector<userNode*> table = vector<userNode*>(N, nullptr);
+        vector<userNode*> table;
 
         int hash (const User& key) {
             return (key.id % N);
         }
     
     public:
-        hashTable() {}
+        userDatabase() {
+            table = vector<userNode*>(N, nullptr);
+        }
+
+        ~userDatabase() {
+            userNode* cursor;
+            userNode* prev;
+            for (int i = 0; i < N; i++) {
+                cursor = table.at(i);
+                while (cursor) {
+                    prev = cursor;
+                    cursor = cursor->next;
+                    delete prev;
+                }
+            }
+        }
 
         void insert(const User& user) {
             int h = hash(user);
@@ -135,7 +152,21 @@ class hashTable {
             return false;
         }
 
-        
+        void printTable() {
+            userNode* cursor;
+            for (auto iter = table.begin(); iter != table.end(); iter++) {
+                if (*iter) {
+                    cursor = *iter;
+                    while (cursor) {
+                        cout << cursor->user.name << " ";
+                        cursor = cursor->next;
+                    }
+                }
+                cout << endl;
+
+            }
+        }
+
 };
 
 
@@ -149,17 +180,12 @@ int main () {
         "Umar", "Vanessa", "William", "Xena", "Yusuf",
         "Zara", "Aaron", "Bella", "Carlos", "Dina"
     };
-
-    User x(1, "Ali");
-    User y(x);
-    
-    x.addFriend(y);
-
-    User z(4, "Ba");
-    z.addFriend(x);
-
-    x.printFriends();
-    cout << endl << endl;
-    y.printFriends();
+    // We made the size to be less than number_of_users to demonstrate the chaining of the hash table
+    userDatabase<number_of_users - 10> users;
+    User* user;
+    for (int i = 0; i < number_of_users; i++) {
+        users.insert(User(i, names.at(i)));
+    }
+    users.printTable();
     return 0;
 }
