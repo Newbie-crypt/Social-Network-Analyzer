@@ -84,6 +84,10 @@ class userDatabase {
         int hash (const User& key) {
             return (key.id % N);
         }
+
+        int hash (int id) {
+            return (id % N);
+        }
     
     public:
         userDatabase() {
@@ -114,14 +118,14 @@ class userDatabase {
             cursor->next = new userNode(user);
         }
 
-        void remove(const User& user) {
-            int h = hash(user);
+        void remove(int id) {
+            int h = hash(id);
             if (!table.at(h)) {
                 cout << "User not in registry" << endl;
                 return;
             }
             userNode* current = table[h];
-            if (current->user.id == user.id) {
+            if (current->user.id == id) {
                 table[h] = current->next;
                 delete current;
                 return;
@@ -130,7 +134,7 @@ class userDatabase {
             while (current) {
                 prev = current;
                 current = current->next;
-                if (current->user.id == user.id) {
+                if (current->user.id == id) {
                     prev->next = current->next;
                     delete current;
                     return;
@@ -163,7 +167,6 @@ class userDatabase {
                     }
                 }
                 cout << endl;
-
             }
         }
 
@@ -186,6 +189,7 @@ int main () {
     for (int i = 0; i < number_of_users; i++) {
         users.insert(User(i, names.at(i)));
     }
+    users.remove(0);
     users.printTable();
     return 0;
 }
