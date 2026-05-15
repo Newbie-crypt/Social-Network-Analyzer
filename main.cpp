@@ -142,15 +142,15 @@ class userDatabase {
             }
         }
 
-        bool lookup(const User& user) {
-            int h = hash(user);
+        bool lookup(int id) {
+            int h = hash(id);
             if (!table.at(h)) {
                 cout << "User not in registry" << endl;
                 return false;
             }
             userNode* current = table[h];
             while (current) {
-                if (current->user.id == user.id) return true;
+                if (current->user.id == id) return true;
                 current = current->next;
             }
             return false;
@@ -189,7 +189,7 @@ int main () {
     for (int i = 0; i < number_of_users; i++) {
         users.insert(User(i, names.at(i)));
     }
-    users.remove(0);
+   cout << users.lookup(0) << " " << users.lookup(102) << endl;
     users.printTable();
     return 0;
 }
