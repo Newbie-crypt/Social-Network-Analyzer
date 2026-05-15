@@ -173,6 +173,100 @@ class userDatabase {
 };
 
 
+// The flaw of AVL trees is that we cannot store users with the same friend count.
+class AVLTreeUsers {
+    private:
+        struct treeNode {
+            User user;
+            int height;
+            treeNode* left;
+            treeNode* right;
+
+            treeNode(const User& u) : user(u), height(1), left(nullptr), right(nullptr) {}
+        };
+        
+        treeNode* root;
+
+        treeNode* insert(treeNode* root, const User& user) {
+            int userFriendCount = user.friendCount;
+            int rootFriendCount = root->user.friendCount;
+
+            if (!root) return new treeNode(user);
+
+            if (userFriendCount < rootFriendCount) root->left = insert(root->left, user);
+            else if (userFriendCount > rootFriendCount) root->right = insert(root->right, user);
+
+            // Duplicate values are not allowed.
+            else return root;
+
+            // Updating the height
+            root->height = 1 + std::max(root->right->height, root->left->height);
+
+            // If balance factor is > +1, then there's a violation in the left side of the node, since we are doing left - right in balanceFactor()
+            int balance = balanceFactor(root);
+
+            // left-left case
+            if (balance > 1 && root->left->left) return rightRotation(root->left);
+
+            // right-right case
+            if (balance < -1 && root->right->right) return leftRotation(root->right);
+
+            // left-right case
+            if (balance > 1 && root->left->right) {
+                root->left = leftRotation(root->left);
+                return rightRotation(root);
+            }
+
+            // right-left case
+            if (balance < -1 && root->right->left) {
+                root->right = rightRotation(root->right);
+                return leftRotation(root);
+            }
+
+            return root;
+        }
+
+        // Left - right.
+        int balanceFactor(treeNode* node) {
+            return (node->left->height - node->right->height);
+        }
+
+        treeNode* rightRotation(treeNode* grandparent) {
+            treeNode* temp = grandparent->left;
+            grandparent->left = temp->right;
+            temp->right = grandparent;
+            return temp;
+        }
+
+        treeNode* leftRotation(treeNode* grandparent) {
+            treeNode* temp = grandparent->right;
+            grandparent->right = temp->left;
+            temp->left = grandparent;
+            return temp;
+        }
+
+        void printPreOrder(treeNode* root) {
+            if (!root) return;
+            cout << root->user.id;
+            printPreOrder(root->left);
+            printPreOrder(root->right);
+        }
+
+    public:
+        AVLTreeUsers(const User& user) {
+            root = new treeNode(user);
+        }
+
+        void insert(const User& user) {
+            insert(root, user);
+        }
+
+        void printPreOrder() {
+            printPreOrder(root);
+        }
+};
+
+
 int main () { 
     const int number_of_users = 30;
     vector<string> names = {
@@ -192,7 +286,6 @@ int main () {
     User* user;
     user = users.lookup(2);
     user->addFriend(*(users.lookup(3)));
-    user->printFriends(); cout << endl << endl;
-    users.printTable();
+
     return 0;
 }
