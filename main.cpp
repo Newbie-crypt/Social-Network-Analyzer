@@ -276,6 +276,14 @@ class AVLTreeUsers {
             delete root;
         }
 
+        // For this, we need to perform reverseInOrder.
+        void getTopKUsers(treeNode* root, vector<User*>& topUsers) {
+            if (!root) return;
+            getTopKUsers(root->right, topUsers);
+            topUsers.push_back(&(root->user));
+            getTopKUsers(root->left, topUsers);
+        }
+
     public:
         AVLTreeUsers(const User& user) {
             root = new treeNode(user);
@@ -293,6 +301,13 @@ class AVLTreeUsers {
             printPreOrder(root);
             cout << endl;
         }
+
+        vector<User*> getTopKUsers(int k) {
+            vector<User*> topUsers;
+            getTopKUsers(root, topUsers);
+            return vector<User*>(topUsers.begin(), topUsers.begin() + k);
+        }
+  
 };
 
 
@@ -337,5 +352,11 @@ int main () {
     tree.insert(*(users.lookup(6)));
 
     tree.printPreOrder();
+
+    cout << endl << endl;
+    vector<User*> top = tree.getTopKUsers(3);
+    for (int i = 0; i < top.size(); i++) {
+        cout << top.at(i)->friendCount << endl;
+    }
     return 0;
 }
